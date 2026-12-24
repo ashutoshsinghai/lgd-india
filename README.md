@@ -6,6 +6,8 @@
 
 **Every district, taluk, block, village, GP, municipality, and ward in India — with official LGD codes as stable primary keys.**
 
+### 🟢 Last updated **24 December 2026** &nbsp;·&nbsp; [snapshot `v2026.12.24`](../../releases/latest) &nbsp;·&nbsp; next: monthly
+
 [![License: MIT (code)](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE) [![License: GODL-India (data)](https://img.shields.io/badge/data-GODL--India-green.svg)](LICENSE-DATA.md) [![Updated](https://img.shields.io/badge/updated-24%20Dec%202026-brightgreen.svg)](../../releases/latest) [![Snapshot](https://img.shields.io/badge/snapshot-v2026.12.24-orange.svg)](../../releases/latest)
 
 **Pick what you need** — download all of India, or just the state(s) you care about:
