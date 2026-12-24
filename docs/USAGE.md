@@ -17,9 +17,9 @@ All data lives in [GitHub Releases](../../releases). Each monthly snapshot is a 
 
 | What you want | Asset | Size | Download it this way |
 |---|---|---:|---|
-| Query in SQL right now | `lgd-<tag>.sqlite` | ~770 MB | `curl -L -o lgd.sqlite https://github.com/<owner>/lgd-india/releases/download/<tag>/lgd-<tag>.sqlite` |
+| Query in SQL right now | `lgd-<tag>.sqlite` | ~770 MB | `curl -L -o lgd.sqlite https://github.com/ashutoshsinghai/lgd-india/releases/download/<tag>/lgd-<tag>.sqlite` |
 | Just one state's SQLite | not a release asset — extract locally | ~15–50 MB | See [Per-state SQLite](#per-state-sqlite) below |
-| One state's raw ZIP | `lgd-<tag>-<state-slug>.zip` | 20 KB – 25 MB | `curl -L -o karnataka.zip https://github.com/<owner>/lgd-india/releases/download/<tag>/lgd-<tag>-karnataka.zip` |
+| One state's raw ZIP | `lgd-<tag>-<state-slug>.zip` | 20 KB – 25 MB | `curl -L -o karnataka.zip https://github.com/ashutoshsinghai/lgd-india/releases/download/<tag>/lgd-<tag>-karnataka.zip` |
 | All 36 state ZIPs | `lgd-<tag>-zips.tar.gz` | ~130 MB | `curl -L \| tar -xz` |
 | CSVs (text format) | `lgd-<tag>-csvs.tar.gz` | ~60 MB gz / 338 MB unpacked | `curl -L \| tar -xz` |
 | Provenance (SHA256s, timestamps, LGD codes) | `lgd-<tag>-manifest.json` | ~90 KB | `curl -L` |
@@ -28,7 +28,7 @@ All data lives in [GitHub Releases](../../releases). Each monthly snapshot is a 
 ### Verify what you downloaded
 
 ```bash
-curl -LO https://github.com/<owner>/lgd-india/releases/download/v2026.12.24/lgd-v2026.12.24-checksums.txt
+curl -LO https://github.com/ashutoshsinghai/lgd-india/releases/download/v2026.12.24/lgd-v2026.12.24-checksums.txt
 sha256sum -c lgd-v2026.12.24-checksums.txt
 ```
 
@@ -37,7 +37,7 @@ sha256sum -c lgd-v2026.12.24-checksums.txt
 If you clone the repo, use `scripts/fetch_release.py` — it discovers the latest release automatically and verifies checksums:
 
 ```bash
-git clone https://github.com/<owner>/lgd-india.git
+git clone https://github.com/ashutoshsinghai/lgd-india.git
 cd lgd-india
 python3 -m venv .venv && .venv/bin/pip install lxml
 .venv/bin/python scripts/fetch_release.py --sqlite          # latest release, including pre-built DB

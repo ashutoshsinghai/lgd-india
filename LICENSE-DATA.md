@@ -14,7 +14,7 @@ GODL-India permits reproduction, redistribution, adaptation, and derivative work
 
 When you use this data, please attribute:
 
-> Local Government Directory, Ministry of Panchayati Raj, Government of India (via lgdirectory.gov.in). Redistributed under GODL-India at github.com/<org>/lgd-india.
+> Local Government Directory, Ministry of Panchayati Raj, Government of India (via lgdirectory.gov.in). Redistributed under GODL-India at github.com/ashutoshsinghai/lgd-india.
 
 ## Disclaimer
 
