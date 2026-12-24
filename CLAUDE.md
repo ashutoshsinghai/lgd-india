@@ -11,15 +11,18 @@ Ashutosh is the sole maintainer. The project is early-stage — do not propose f
 **The git repo holds ONLY code, docs, and schemas** (<1 MB, stays small forever).
 **The data lives in GitHub Releases**, one release per monthly snapshot (tag `v<YYYY.MM.DD>`).
 
-Each release ships four assets:
+Each release ships five "bundle" assets plus 36 per-state ZIP assets (41 total per release):
 
-| Asset | Size | What it is |
-|---|---:|---|
-| `lgd-<tag>.sqlite` | ~770 MB | Pre-built SQLite, 12 tables × 36 states, ready to query |
-| `lgd-<tag>-zips.tar.gz` | ~130 MB | 36 original LGD state ZIPs (provenance anchor) |
-| `lgd-<tag>-csvs.tar.gz` | ~60 MB gz | 432 extracted CSVs (convenience for CSV users) |
-| `lgd-<tag>-manifest.json` | ~90 KB | Per-state SHA256, LGD state code, inner-file timestamps |
-| `lgd-<tag>-checksums.txt` | ~1 KB | SHA256 of every other asset |
+| Asset | Count | Size | What it is |
+|---|---:|---:|---|
+| `lgd-<tag>.sqlite` | 1 | ~770 MB | Pre-built SQLite, 12 tables × 36 states, ready to query |
+| `lgd-<tag>-zips.tar.gz` | 1 | ~130 MB | All 36 state ZIPs bundled |
+| `lgd-<tag>-csvs.tar.gz` | 1 | ~60 MB gz | 432 extracted CSVs bundled |
+| `lgd-<tag>-manifest.json` | 1 | ~90 KB | Per-state SHA256, LGD state code, inner-file timestamps |
+| `lgd-<tag>-checksums.txt` | 1 | ~1 KB | SHA256 of every other asset |
+| `lgd-<tag>-<state-slug>.zip` | 36 | 20 KB – 25 MB | Single state's raw ZIP (verbatim copy) |
+
+Per-state SQLite is **not** a release asset — ships via local extraction instead (`scripts/extract_state.py <slug>`). Reason: 36 more release assets of ~15-50 MB each doubles release storage without clear demand; add later if people ask.
 
 Why this way (vs committing data in git):
 - git history grows forever; after 12 monthly snapshots the `.git` would be 2-4 GB. Releases don't bloat clones.
@@ -35,7 +38,7 @@ Option A ("everything in git") was considered and rejected. Don't suggest revert
 ```
 lgd-india/
 ├── CLAUDE.md                  ← this file
-├── README.md                  ← user-facing
+├── README.md                  ← user-facing landing page
 ├── LICENSE                    ← MIT for the code
 ├── LICENSE-DATA.md            ← GODL-India + attribution for the data
 ├── .gitignore
@@ -43,11 +46,13 @@ lgd-india/
 │   ├── fetch_release.py       ← GitHub release → data/
 │   ├── extract.py             ← data/zips/ → data/csv/ + data/manifest.json
 │   ├── build_sqlite.py        ← data/csv/ + manifest → data/lgd.sqlite
+│   ├── extract_state.py       ← data/lgd.sqlite → ./lgd-<slug>.sqlite (one state)
 │   └── package_release.py     ← data/* → dist/ assets, ready for `gh release create`
 └── docs/
+    └── USAGE.md               ← download instructions + schema reference + example queries
 ```
 
-Everything under `data/` is gitignored. Everything under `dist/` is gitignored.
+Gitignored (never committed): `data/`, `dist/`, `per-state/`, root-level `lgd-*.sqlite`.
 
 ---
 
@@ -102,10 +107,11 @@ Every SQLite table has a `state_slug` column prepended so cross-state queries jo
 Local flow (what the scripts do):
 
 ```
-scripts/fetch_release.py    GitHub Releases      → data/zips/, data/manifest.json
+scripts/fetch_release.py    GitHub Releases      → data/zips/, data/manifest.json (and optionally data/lgd.sqlite with --sqlite)
 scripts/extract.py          data/zips/           → data/csv/, data/manifest.json
 scripts/build_sqlite.py     data/csv/ + manifest → data/lgd.sqlite
-scripts/package_release.py  data/*               → dist/ (upload assets)
+scripts/extract_state.py    data/lgd.sqlite      → ./lgd-<slug>.sqlite (or ./per-state/*.sqlite with --all)
+scripts/package_release.py  data/*               → dist/* (41 assets ready for `gh release create`)
 ```
 
 `scripts/fetch_release.py` is what makes "clone and work locally" viable — a fresh clone has no data, this fills it in.
@@ -125,6 +131,8 @@ scripts/package_release.py  data/*               → dist/ (upload assets)
 9. **Snapshot-dated releases, monthly cadence.** `v<YYYY.MM.DD>`.
 10. **`data/raw/` is gitignored and locally deletable** — 5.9 GB of SpreadsheetML XML regenerable from `data/zips/` in ~2 min. Pure build artifact.
 11. **Provenance lives in BOTH** the manifest JSON (machine-readable) AND the `provenance` table in SQLite (query-friendly). Same data, two surfaces.
+12. **Per-state ZIPs ARE release assets** (36 extras per release — small, high value). Per-state SQLite is NOT — users extract locally with `scripts/extract_state.py`. Revisit if demand grows.
+13. **Docs live in `docs/USAGE.md`**: all download paths, schema reference (14 tables), 10 example queries, and known gotchas. Update this when the schema changes.
 
 ---
 
@@ -179,7 +187,11 @@ Rough design: download the previous release's manifest + sqlite via `fetch_relea
 .venv/bin/python scripts/package_release.py v$(date +%Y.%m.%d)
 ```
 
-Produces `dist/lgd-v<tag>.sqlite` + `dist/lgd-v<tag>-zips.tar.gz` + `dist/lgd-v<tag>-csvs.tar.gz` + `dist/lgd-v<tag>-manifest.json` + `dist/lgd-v<tag>-checksums.txt`.
+Produces 41 assets in `dist/`:
+- `lgd-v<tag>.sqlite` (full DB)
+- `lgd-v<tag>-zips.tar.gz`, `lgd-v<tag>-csvs.tar.gz` (bundles)
+- `lgd-v<tag>-manifest.json`, `lgd-v<tag>-checksums.txt`
+- `lgd-v<tag>-<state>.zip` × 36 (per-state raw ZIPs for targeted downloads)
 
 ### Step 6 — Tag + push + release
 
@@ -191,11 +203,7 @@ git push origin main --tags
 gh release create "$TAG" \
   --title "LGD snapshot $TAG" \
   --notes-file dist/release-notes.md \
-  dist/lgd-$TAG.sqlite \
-  dist/lgd-$TAG-zips.tar.gz \
-  dist/lgd-$TAG-csvs.tar.gz \
-  dist/lgd-$TAG-manifest.json \
-  dist/lgd-$TAG-checksums.txt
+  dist/*
 ```
 
 ### Step 7 — Update README's "latest release" pointer
