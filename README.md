@@ -22,6 +22,41 @@
 
 ---
 
+## ✨ What you can do with this
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🔎 Lookup by name
+Find any of 633K villages, 826 districts, 266K panchayats across India with a single `LIKE` query. Returns full `state → district → subdistrict → village` hierarchy with LGD codes.
+
+### 🧬 Follow the hierarchy, both ways
+Village ↔ GP ↔ block ↔ subdistrict ↔ district ↔ state — every edge is a `JOIN` away. Indexed on every `*_code`.
+
+### 🗳️ Query wards & local bodies
+1.2M PRI wards, 97K urban wards, 266K gram panchayats, 5K municipal bodies, 14K traditional councils — all queryable by code or by name.
+
+</td>
+<td width="50%" valign="top">
+
+### 📍 Download only what you need
+Grab all of India (762 MB) **or** just one state (20 KB for Lakshadweep → 24 MB for UP). 36 per-state assets in every release.
+
+### 🧾 Provenance built in
+`provenance` table carries the per-state SHA256, LGD state code, and server timestamp of every one of the 432 source reports. Matches the release's `manifest.json`.
+
+### 🗓️ Snapshot-dated, monthly
+Every release is tagged `v<YYYY.MM.DD>`. Nothing shifts under you. Diffable across snapshots (coming for v2).
+
+</td>
+</tr>
+</table>
+
+**One file. One SQL query away from everything above.** Works with `sqlite3`, Python, pandas, DuckDB, Node, R, or anything with SQLite bindings.
+
+---
+
 ## Why this exists
 
 The [Local Government Directory](https://lgdirectory.gov.in) is **the** authoritative source for every administrative unit in India — states, districts, sub-districts, villages, development blocks, panchayats, municipalities, and wards. The data is public, free, and authoritative.
@@ -83,8 +118,8 @@ curl -LO "https://github.com/ashutoshsinghai/lgd-india/releases/latest/download/
 curl -LO "https://github.com/ashutoshsinghai/lgd-india/releases/latest/download/lgd-v2026.12.24-delhi.zip"
 ```
 
-<details>
-<summary><strong>📥 All 36 state download links (click to expand)</strong></summary>
+<details open>
+<summary><strong>📥 All 36 state download links</strong></summary>
 
 | State / UT | Size | Direct link |
 |---|---:|---|
