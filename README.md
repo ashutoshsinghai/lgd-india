@@ -6,8 +6,6 @@
 
 **Every district, taluk, block, village, GP, municipality, and ward in India — with official LGD codes as stable primary keys.**
 
-### 🟢 Last updated **24 December 2026** &nbsp;·&nbsp; [snapshot `v2026.12.24`](../../releases/latest) &nbsp;·&nbsp; next: monthly
-
 [![License: MIT (code)](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE) [![License: GODL-India (data)](https://img.shields.io/badge/data-GODL--India-green.svg)](LICENSE-DATA.md) [![Updated](https://img.shields.io/badge/updated-24%20Dec%202026-brightgreen.svg)](../../releases/latest) [![Snapshot](https://img.shields.io/badge/snapshot-v2026.12.24-orange.svg)](../../releases/latest)
 
 **Pick what you need** — download all of India, or just the state(s) you care about:
@@ -48,8 +46,8 @@ Grab all of India (762 MB) **or** just one state (20 KB for Lakshadweep → 24 M
 ### 🧾 Provenance built in
 `provenance` table carries the per-state SHA256, LGD state code, and server timestamp of every one of the 432 source reports. Matches the release's `manifest.json`.
 
-### 🗓️ Snapshot-dated, monthly
-Every release is tagged `v<YYYY.MM.DD>`. Nothing shifts under you. Diffable across snapshots (coming for v2).
+### 🗓️ Snapshot-dated & immutable
+Every release is tagged `v<YYYY.MM.DD>`. Nothing shifts under you. Diffable across snapshots.
 
 </td>
 </tr>
@@ -413,12 +411,6 @@ SELECT state_name FROM states WHERE lgd_state_code = '29';
 - 🏛️ Government or NGO workflows that need bulk administrative reference data
 - 🗺️ Mapping and spatial-data pipelines
 - 🧪 Anyone who's been frustrated by LGD's downloader
-
----
-
-## Snapshot cadence
-
-Monthly, tagged `v<YYYY.MM.DD>`. Each tag is immutable. See [releases](../../releases) for history.
 
 ---
 
