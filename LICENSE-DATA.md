@@ -1,14 +1,18 @@
 # Data license and attribution
 
-All files under `data/` in this repository are an unofficial redistribution of public records published by the **Ministry of Panchayati Raj, Government of India**, via the **Local Government Directory (LGD)** at <https://lgdirectory.gov.in>, operated by the National Informatics Centre (NIC).
+The data assets distributed via this project's **GitHub Releases** (SQLite files, CSV bundles, ZIP archives, and the manifest) are an **unofficial redistribution** of public records published by the **Ministry of Panchayati Raj, Government of India**, via the **Local Government Directory (LGD)** at <https://lgdirectory.gov.in>, operated by the National Informatics Centre (NIC).
+
+Only **code** (`scripts/`, `docs/`) lives in this git repository; it is licensed under [MIT](LICENSE). The data itself is never committed to the git repository.
 
 ## License
 
-The data is redistributed under the **Government Open Data License — India (GODL-India)**:
+The data is redistributed in good faith under the **Government Open Data License — India (GODL-India)**, which is the default license for non-sensitive data produced by Government of India ministries under the **National Data Sharing and Accessibility Policy (NDSAP), 2012**:
 
 > https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf
 
 GODL-India permits reproduction, redistribution, adaptation, and derivative works for lawful commercial and non-commercial purposes, subject to the license's conditions (notably attribution and the prohibition on representing the derivative as official).
+
+**Caveat**: LGD's portal does not display an explicit license statement. This project relies on the NDSAP 2012 default. If MoPR / NIC clarifies a different license, this project will adopt it immediately (see the takedown clause in the disclaimer).
 
 ## Attribution
 

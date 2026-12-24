@@ -145,7 +145,117 @@ Also in each release:
 
 ---
 
-## Quick examples
+## 🚀 Get started in 60 seconds
+
+Pick your weapon. All four of these work on the same `lgd.sqlite` file.
+
+### 🅰️ Pure SQLite CLI (zero dependencies)
+
+```bash
+curl -L -o lgd.sqlite \
+  "https://github.com/ashutoshsinghai/lgd-india/releases/latest/download/lgd-v2026.12.24.sqlite"
+
+sqlite3 lgd.sqlite <<'SQL'
+.mode column
+.headers on
+SELECT state_slug, COUNT(*) AS districts
+FROM districts
+GROUP BY state_slug
+ORDER BY districts DESC LIMIT 5;
+SQL
+```
+```
+state_slug      districts
+--------------  ---------
+uttar-pradesh   76
+madhya-pradesh  56
+rajasthan       42
+bihar           39
+tamil-nadu      39
+```
+
+### 🐍 Python (stdlib — no pip install needed)
+
+```python
+import sqlite3
+
+con = sqlite3.connect("lgd.sqlite")
+con.row_factory = sqlite3.Row
+
+# All villages inside a specific district (LGD code)
+for row in con.execute("""
+    SELECT village_code, village_name_en
+    FROM villages
+    WHERE district_code = '524'     -- Bagalkote, Karnataka
+    ORDER BY village_name_en
+"""):
+    print(row["village_code"], row["village_name_en"])
+
+# Which Gram Panchayats cover a given village?
+gps = con.execute("""
+    SELECT local_body_name_en
+    FROM gp_village_mapping
+    WHERE village_code = ?
+""", ("598748",)).fetchall()
+print([r["local_body_name_en"] for r in gps])
+```
+
+### 🐼 pandas (one-liner analysis)
+
+```python
+import pandas as pd, sqlite3
+
+con = sqlite3.connect("lgd.sqlite")
+
+# Top 10 districts by village count
+df = pd.read_sql("""
+    SELECT state_slug, district_name_en, COUNT(*) AS n_villages
+    FROM villages
+    GROUP BY state_slug, district_code
+    ORDER BY n_villages DESC
+    LIMIT 10
+""", con)
+print(df)
+```
+
+### 🦆 DuckDB (ad-hoc analytics on the SQLite file in place)
+
+```python
+import duckdb
+
+# DuckDB reads SQLite files directly — no import, no conversion
+con = duckdb.connect()
+con.execute("INSTALL sqlite; LOAD sqlite;")
+con.execute("ATTACH 'lgd.sqlite' AS lgd (TYPE SQLITE);")
+
+con.sql("""
+    SELECT state_slug, COUNT(*) AS total_wards
+    FROM lgd.pri_wards
+    GROUP BY state_slug
+    ORDER BY total_wards DESC
+""").show()
+```
+
+### 🔌 Node.js (`better-sqlite3`)
+
+```js
+import Database from 'better-sqlite3';
+const db = new Database('lgd.sqlite', { readonly: true });
+
+const villages = db.prepare(`
+  SELECT village_code, village_name_en
+  FROM villages
+  WHERE district_code = ?
+`).all('524');
+
+console.log(villages.length, 'villages in Bagalkote');
+```
+
+> 💡 **Tip** — every `*_code` column has an index. Filter by LGD codes (not names) for the fastest queries.
+
+---
+
+## Quick example SQL
 
 ```sql
 -- All villages in Bagalkote district
