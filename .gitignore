@@ -14,3 +14,6 @@ dist/
 # Per-state SQLite extracts (output of scripts/extract_state.py)
 per-state/
 lgd-*.sqlite
+
+# Private maintainer notes (acquisition playbook, etc.) — never committed.
+CLAUDE.private.md

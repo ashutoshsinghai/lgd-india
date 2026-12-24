@@ -1,97 +1,176 @@
-# lgd-india
+<div align="center">
 
-Unofficial, versioned redistribution of India's **Local Government Directory** (LGD) in formats that are actually programmatic-access-friendly.
+# 🇮🇳 lgd-india
 
-**Source:** [lgdirectory.gov.in](https://lgdirectory.gov.in) — Ministry of Panchayati Raj, Government of India (via NIC).
-**This repo is unofficial.** For authoritative data, go to the source.
+### India's Local Government Directory — as a single SQLite file.
 
-## What you get
+**3.6 million rows.** **762 MB.** **Every district, taluk, block, village, GP, municipality, and ward in India — with official LGD codes as stable primary keys.**
 
-| | Rows (snapshot v2026.12.24) | Format |
+[![License: MIT (code)](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE) [![License: GODL-India (data)](https://img.shields.io/badge/data-GODL--India-green.svg)](LICENSE-DATA.md) [![Snapshot](https://img.shields.io/badge/snapshot-v2026.12.24-orange.svg)](../../releases/latest)
+
+**[⬇️ Download the latest SQLite](../../releases/latest)** &nbsp;·&nbsp; **[📖 Usage guide](docs/USAGE.md)** &nbsp;·&nbsp; **[🐛 Issues](../../issues)**
+
+</div>
+
+---
+
+## Why this exists
+
+The [Local Government Directory](https://lgdirectory.gov.in) is **the** authoritative source for every administrative unit in India — states, districts, sub-districts, villages, development blocks, panchayats, municipalities, and wards. The data is public, free, and authoritative.
+
+But getting at it programmatically is painful: you go state-by-state, through a captcha-protected portal, click through 12 different report pickers, download Excel-2003 XML files, and figure out the schemas yourself. For 36 states/UTs × 12 report types = 432 manual downloads. *Nobody* should do this.
+
+This repo does it once and ships the result as a clean SQLite file you can query in 10 seconds:
+
+```sql
+-- "Which Gram Panchayats cover village code 598748?"
+SELECT local_body_name_en FROM gp_village_mapping WHERE village_code = '598748';
+```
+
+---
+
+## What's inside
+
+Snapshot `v2026.12.24` covers all 36 states/UTs with these counts:
+
+| Entity type | Count | Table |
 |---|---:|---|
-| States / UTs | 36 | — |
-| Districts | 826 | CSV + SQLite |
-| Sub-districts (taluks / tehsils) | 7,148 | CSV + SQLite |
-| Villages | 633,167 | CSV + SQLite |
-| Development blocks | 7,472 | CSV + SQLite |
-| Block ↔ village mappings | 623,274 | CSV + SQLite |
-| PRI local bodies | 266,332 | CSV + SQLite |
-| Urban local bodies | 5,113 | CSV + SQLite |
-| Traditional local bodies | 14,199 | CSV + SQLite |
-| PRI wards | 1,224,471 | CSV + SQLite |
-| Urban wards | 97,771 | CSV + SQLite |
-| Urban wards (with coverage) | 767,525 | CSV + SQLite |
-| GP ↔ village mapping | 650,303 | CSV + SQLite |
+| 🗺️ States / UTs | **36** | `states` |
+| 🏛️ Districts | **826** | `districts` |
+| 🏞️ Sub-districts (taluks / tehsils) | **7,148** | `subdistricts` |
+| 🏘️ Villages | **633,167** | `villages` |
+| 🧱 Development blocks | **7,472** | `blocks` |
+| 🌾 Block ↔ village mappings | **623,274** | `blocks_with_covered_villages` |
+| 🧑‍🌾 PRI local bodies (ZP / BP / GP) | **266,332** | `pri_local_bodies` |
+| 🏙️ Urban local bodies | **5,113** | `urban_local_bodies` |
+| ⛩️ Traditional local bodies | **14,199** | `traditional_local_bodies` |
+| 🏷️ PRI wards | **1,224,471** | `pri_wards` |
+| 🏷️ Urban wards | **97,771** | `urban_wards` |
+| 🏷️ Urban wards (with coverage) | **767,525** | `urban_wards_with_coverage` |
+| 🗺️ GP ↔ village mapping | **650,303** | `gp_village_mapping` |
 
-Plus every row carries the official **LGD code** as its stable identifier, and the SQLite ships with a `provenance` table (per-state SHA256, LGD state code, report timestamps).
+Every row carries the **official LGD code** as its stable identifier. Indexes on every `*_code` column. Also ships with a `provenance` table (per-state SHA256, LGD state code, report timestamps) so you can always verify what you're working with.
 
-## Grab the data
+---
 
-Data lives in **[GitHub Releases](../../releases)**, not in this repo. Pick the format you want:
+## Get the data
 
-### Option 1 — SQLite (recommended for apps)
+### Fastest: grab the SQLite
 
 ```bash
-# Latest release's pre-built SQLite
 curl -L -o lgd.sqlite \
   "https://github.com/<owner>/lgd-india/releases/latest/download/lgd-v2026.12.24.sqlite"
 sqlite3 lgd.sqlite
 ```
 
+### Just one state
+
+Each release ships 36 individual state ZIPs as separate assets — grab only what you need:
+
+```bash
+curl -LO "https://github.com/<owner>/lgd-india/releases/latest/download/lgd-v2026.12.24-karnataka.zip"
+```
+
+Or run `scripts/extract_state.py karnataka` locally on the full SQLite to produce a 40 MB per-state DB.
+
+### Clone + rebuild from source
+
+```bash
+git clone https://github.com/<owner>/lgd-india.git
+cd lgd-india
+python3 -m venv .venv && .venv/bin/pip install lxml
+.venv/bin/python scripts/fetch_release.py --sqlite    # downloads + verifies checksums
+sqlite3 data/lgd.sqlite
+```
+
+### Other formats
+
+Also in each release:
+
+| Asset | Size | For |
+|---|---:|---|
+| `lgd-<tag>.sqlite` | ~770 MB | Querying in any language with SQLite bindings |
+| `lgd-<tag>-zips.tar.gz` | ~130 MB | Original LGD exports, byte-for-byte (provenance) |
+| `lgd-<tag>-csvs.tar.gz` | ~60 MB gz | 432 CSVs if you prefer text |
+| `lgd-<tag>-manifest.json` | 90 KB | SHA256s, LGD state codes, timestamps |
+| `lgd-<tag>-checksums.txt` | 1 KB | SHA256 verification |
+
+---
+
+## Quick examples
+
 ```sql
--- Villages in Bagalkote district
+-- All villages in Bagalkote district
 SELECT village_code, village_name_en
 FROM villages
-WHERE district_name_en = 'Bagalkote';
+WHERE district_name_en = 'Bagalkote' AND state_slug = 'karnataka';
 
--- All GPs covering a particular village
-SELECT local_body_name_en
-FROM gp_village_mapping
-WHERE village_code = '598748';
+-- Village count per district in Karnataka, descending
+SELECT district_name_en, COUNT(*) AS villages
+FROM villages WHERE state_slug = 'karnataka'
+GROUP BY district_code ORDER BY villages DESC;
+
+-- Which Gram Panchayats cover this village?
+SELECT local_body_name_en FROM gp_village_mapping WHERE village_code = '598748';
 
 -- Which state is LGD code 29?
 SELECT state_name FROM states WHERE lgd_state_code = '29';
 ```
 
-Every table has a `state_slug` column for filtering (`karnataka`, `tamil-nadu`, `uttar-pradesh`, …).
+👉 **[Full schema + 10 example queries + gotchas in docs/USAGE.md](docs/USAGE.md)**
 
-### Option 2 — Original ZIPs + CSVs
+---
 
-Download the tarballs from the release page:
-- `lgd-v2026.12.24-zips.tar.gz` — 36 state ZIPs byte-for-byte as served by LGD (12 `.xls` SpreadsheetML per ZIP). Provenance anchor.
-- `lgd-v2026.12.24-csvs.tar.gz` — 432 extracted CSVs (`csv/<state-slug>/<report>.csv`).
-- `lgd-v2026.12.24-manifest.json` — per-state SHA256, LGD state code, and inner-file timestamps.
-- `lgd-v2026.12.24-checksums.txt` — SHA256 of every asset above.
+## Who might use this
 
-### Option 3 — Clone + fetch locally
+- 📍 Building a geocoder or address autocomplete for India
+- 📊 Joining your district/block-level data to a canonical reference
+- 🗳️ Civic-tech apps that need ward or GP lookups
+- 📈 Research that depends on LGD/Census code linkage
+- 🏛️ Government or NGO workflows that need bulk administrative reference data
+- 🗺️ Mapping and spatial-data pipelines
+- 🧪 Anyone who's been frustrated by LGD's downloader
 
-```bash
-git clone https://github.com/<owner>/lgd-india.git
-cd lgd-india
-python3 -m venv .venv
-.venv/bin/pip install lxml
-.venv/bin/python scripts/fetch_release.py --sqlite    # downloads + verifies latest release into data/
-sqlite3 data/lgd.sqlite
-```
-
-Or rebuild from scratch:
-```bash
-.venv/bin/python scripts/fetch_release.py             # zips + manifest only
-.venv/bin/python scripts/extract.py                   # zips → csv (~2 min)
-.venv/bin/python scripts/build_sqlite.py              # csv → lgd.sqlite (~30 sec)
-```
-
-## License
-
-- **Code** (`scripts/`): MIT — see [LICENSE](LICENSE).
-- **Data** (release assets): [GODL-India](https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf) — Government of India's open data license. Attribution: Ministry of Panchayati Raj. See [LICENSE-DATA.md](LICENSE-DATA.md).
+---
 
 ## Snapshot cadence
 
-Monthly, tagged `v<YYYY.MM.DD>`. First snapshot: **v2026.12.24**.
+Monthly, tagged `v<YYYY.MM.DD>`. Each tag is immutable. See [releases](../../releases) for history.
 
-## Not here (on purpose)
+---
 
-- **No npm / pip package yet.** Open an issue if you want one.
-- **No REST API or JSON-over-HTTPS endpoint yet.**
-- **No automated scraper in this repo.** The initial download was done manually via the LGD portal's standard flow (including its captcha). This repo intentionally does not contain code to defeat the portal's captcha or run unattended downloads against the government site.
+## Not here (yet)
+
+- No npm / pip package — the SQLite is one file; wrap it as needed. Open an issue if demand grows.
+- No REST API or hosted JSON endpoint — same reason.
+- No automated scraper in this repo. LGD's portal uses a captcha; automated circumvention is a grey zone. Initial acquisition is intentionally manual and out-of-scope.
+
+---
+
+## License
+
+- **Code** (`scripts/`): [MIT](LICENSE)
+- **Data** (release assets): [GODL-India](https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf) — see [LICENSE-DATA.md](LICENSE-DATA.md)
+
+Attribution:
+> Local Government Directory, Ministry of Panchayati Raj, Government of India (via lgdirectory.gov.in). Redistributed under GODL-India.
+
+**This repository is unofficial.** For authoritative live data, go to [lgdirectory.gov.in](https://lgdirectory.gov.in).
+
+---
+
+## Contributing
+
+Issues welcome. Easy wins:
+- Spotted a data quality bug? File an issue with the LGD code + what's wrong.
+- Want a per-state pre-built SQLite as a release asset? Open an issue; if demand exists I'll add it.
+- Suggested table / join / view? PR against `scripts/build_sqlite.py`.
+- Want a `pip install india-lgd`? Open an issue with your use case.
+
+---
+
+<div align="center">
+
+Made in India 🇮🇳 · [report an issue](../../issues) · [star this repo ⭐](../../stargazers) if it saved you a weekend
+
+</div>
