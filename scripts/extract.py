@@ -164,6 +164,13 @@ def extract_one(zip_path: Path, manifest_entry: dict):
 
 def main():
     zips = sorted(ZIPS.glob("*.zip"))
+    if not zips:
+        print(f"ERROR: no ZIPs found in {ZIPS}", file=sys.stderr)
+        print(f"", file=sys.stderr)
+        print(f"Populate it first with one of:", file=sys.stderr)
+        print(f"  .venv/bin/python scripts/fetch_release.py    # download latest GitHub release", file=sys.stderr)
+        print(f"  (or copy state ZIPs you have into {ZIPS})", file=sys.stderr)
+        sys.exit(2)
     print(f"Extracting {len(zips)} ZIPs")
     manifest = {
         "schema_version": 1,

@@ -85,6 +85,13 @@ def extract(slug: str, out_path: Path, src_path: Path = SRC):
 
 
 def list_slugs():
+    if not SRC.exists():
+        print(f"ERROR: {SRC} not found.", file=sys.stderr)
+        print(f"", file=sys.stderr)
+        print(f"Build or fetch the SQLite first:", file=sys.stderr)
+        print(f"  .venv/bin/python scripts/fetch_release.py --sqlite   # download pre-built", file=sys.stderr)
+        print(f"  .venv/bin/python scripts/build_sqlite.py             # build from CSVs", file=sys.stderr)
+        sys.exit(2)
     con = sqlite3.connect(SRC)
     rows = con.execute("SELECT state_slug, state_name FROM states ORDER BY state_name").fetchall()
     for slug, name in rows:

@@ -186,7 +186,18 @@ def build():
         )
     """)
     man_states = {s["slug"]: s for s in manifest.get("states", [])}
+    if not CSV_DIR.exists():
+        print(f"ERROR: {CSV_DIR} does not exist.", file=sys.stderr)
+        print(f"", file=sys.stderr)
+        print(f"Run one of these first:", file=sys.stderr)
+        print(f"  .venv/bin/python scripts/fetch_release.py    # download latest release", file=sys.stderr)
+        print(f"  .venv/bin/python scripts/extract.py          # if you have ZIPs in data/zips/", file=sys.stderr)
+        sys.exit(2)
     states = sorted(p.name for p in CSV_DIR.iterdir() if p.is_dir())
+    if not states:
+        print(f"ERROR: no state folders under {CSV_DIR}.", file=sys.stderr)
+        print(f"Run .venv/bin/python scripts/extract.py to populate it from data/zips/.", file=sys.stderr)
+        sys.exit(2)
     for slug in states:
         name = slug.replace("-", " ").title().replace(" And ", " and ")
         code = (man_states.get(slug) or {}).get("lgd_state_code")
