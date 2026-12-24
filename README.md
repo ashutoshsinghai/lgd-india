@@ -2,13 +2,21 @@
 
 # 🇮🇳 lgd-india
 
-### India's Local Government Directory — as a single SQLite file.
+### India's Local Government Directory — ready to query.
 
-**3.6 million rows.** **762 MB.** **Every district, taluk, block, village, GP, municipality, and ward in India — with official LGD codes as stable primary keys.**
+**Every district, taluk, block, village, GP, municipality, and ward in India — with official LGD codes as stable primary keys.**
 
 [![License: MIT (code)](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE) [![License: GODL-India (data)](https://img.shields.io/badge/data-GODL--India-green.svg)](LICENSE-DATA.md) [![Snapshot](https://img.shields.io/badge/snapshot-v2026.12.24-orange.svg)](../../releases/latest)
 
-**[⬇️ Download the latest SQLite](../../releases/latest)** &nbsp;·&nbsp; **[📖 Usage guide](docs/USAGE.md)** &nbsp;·&nbsp; **[🐛 Issues](../../issues)**
+**Pick what you need** — download all of India, or just the state(s) you care about:
+
+| | Size | Use when |
+|---|---:|---|
+| 🇮🇳 **All of India — one SQLite** &nbsp;[⬇️](../../releases/latest/download/lgd-v2026.12.24.sqlite) | **762 MB** · 3.6M rows | You want to query across states |
+| 📍 **Just one state** &nbsp;[⬇️ list](#-just-one-state-most-people-want-this) | **20 KB – 24 MB** | You only care about Karnataka, Delhi, UP, … |
+| 🧰 **Raw ZIPs / CSVs / per-state SQLite** &nbsp;[⬇️](../../releases/latest) | varies | You want the original LGD exports, or scripted bulk use |
+
+**[⬇️ Latest release](../../releases/latest)** &nbsp;·&nbsp; **[📖 Usage guide](docs/USAGE.md)** &nbsp;·&nbsp; **[🚀 60-sec quickstart](#-get-started-in-60-seconds)** &nbsp;·&nbsp; **[🔎 Find by name](#-find-a-place-by-name)** &nbsp;·&nbsp; **[🐛 Issues](../../issues)**
 
 </div>
 
