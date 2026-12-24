@@ -6,7 +6,7 @@
 
 **Every district, taluk, block, village, GP, municipality, and ward in India — with official LGD codes as stable primary keys.**
 
-[![License: MIT (code)](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE) [![License: GODL-India (data)](https://img.shields.io/badge/data-GODL--India-green.svg)](LICENSE-DATA.md) [![Snapshot](https://img.shields.io/badge/snapshot-v2026.12.24-orange.svg)](../../releases/latest)
+[![License: MIT (code)](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE) [![License: GODL-India (data)](https://img.shields.io/badge/data-GODL--India-green.svg)](LICENSE-DATA.md) [![Updated](https://img.shields.io/badge/updated-24%20Dec%202026-brightgreen.svg)](../../releases/latest) [![Snapshot](https://img.shields.io/badge/snapshot-v2026.12.24-orange.svg)](../../releases/latest)
 
 **Pick what you need** — download all of India, or just the state(s) you care about:
 
@@ -78,19 +78,19 @@ Snapshot `v2026.12.24` covers all 36 states/UTs with these counts:
 
 | Entity type | Count | Table |
 |---|---:|---|
-| 🗺️ States / UTs | **36** | `states` |
-| 🏛️ Districts | **826** | `districts` |
-| 🏞️ Sub-districts (taluks / tehsils) | **7,148** | `subdistricts` |
-| 🏘️ Villages | **633,167** | `villages` |
-| 🧱 Development blocks | **7,472** | `blocks` |
-| 🌾 Block ↔ village mappings | **623,274** | `blocks_with_covered_villages` |
-| 🧑‍🌾 PRI local bodies (ZP / BP / GP) | **266,332** | `pri_local_bodies` |
-| 🏙️ Urban local bodies | **5,113** | `urban_local_bodies` |
-| ⛩️ Traditional local bodies | **14,199** | `traditional_local_bodies` |
-| 🏷️ PRI wards | **1,224,471** | `pri_wards` |
-| 🏷️ Urban wards | **97,771** | `urban_wards` |
-| 🏷️ Urban wards (with coverage) | **767,525** | `urban_wards_with_coverage` |
-| 🗺️ GP ↔ village mapping | **650,303** | `gp_village_mapping` |
+| States / UTs | **36** | `states` |
+| Districts | **826** | `districts` |
+| Sub-districts (taluks / tehsils) | **7,148** | `subdistricts` |
+| Villages | **633,167** | `villages` |
+| Development blocks | **7,472** | `blocks` |
+| Block ↔ village mappings | **623,274** | `blocks_with_covered_villages` |
+| PRI local bodies (ZP / BP / GP) | **266,332** | `pri_local_bodies` |
+| Urban local bodies | **5,113** | `urban_local_bodies` |
+| Traditional local bodies | **14,199** | `traditional_local_bodies` |
+| PRI wards | **1,224,471** | `pri_wards` |
+| Urban wards | **97,771** | `urban_wards` |
+| Urban wards (with coverage) | **767,525** | `urban_wards_with_coverage` |
+| GP ↔ village mapping | **650,303** | `gp_village_mapping` |
 
 Every row carries the **official LGD code** as its stable identifier. Indexes on every `*_code` column. Also ships with a `provenance` table (per-state SHA256, LGD state code, report timestamps) so you can always verify what you're working with.
 
@@ -192,7 +192,7 @@ Also in each release:
 
 Pick your weapon. All four of these work on the same `lgd.sqlite` file.
 
-### 🅰️ Pure SQLite CLI (zero dependencies)
+### SQLite CLI (zero dependencies)
 
 ```bash
 curl -L -o lgd.sqlite \
